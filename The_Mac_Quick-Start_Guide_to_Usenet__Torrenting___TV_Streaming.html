@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mac Quick-Start Guide: Usenet, Torrenting & Smart TV Streaming</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter & JetBrains Mono Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'sans-serif'],
+                        mono: ['SF Mono', 'JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#090b10',
+                            900: '#10141d',
+                            850: '#161b26',
+                            800: '#1d2433'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom smooth transitions and subtle Apple-inspired glass & details styling */
+        body {
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        }
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        details[open] .chevron-icon {
+            transform: rotate(180deg);
+        }
+        .step-card.completed {
+            opacity: 0.65;
+        }
+        .step-card.completed .step-title {
+            text-decoration: line-through;
+        }
+        /* Subtle tooltip on hover/focus */
+        .glossary-term {
+            border-bottom: 1px dashed currentColor;
+            cursor: help;
+            position: relative;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 antialiased selection:bg-blue-500/30 selection:text-blue-200 transition-colors duration-200">
+
+    <!-- Toast Notification (replaces alert()) -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white text-sm font-medium shadow-2xl border border-slate-700/80">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="toast-msg">Copied to clipboard</span>
+    </div>
+
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/80 dark:bg-obsidian-950/80 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <a href="#top" class="flex items-center gap-2.5 font-bold tracking-tight text-slate-900 dark:text-white">
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                    <!-- Apple-style Command / Mac Icon -->
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 3a3 3 0 00-3 3v12a3 3 0 003 3 3 3 0 003-3 3 3 0 00-3-3H6a3 3 0 00-3 3 3 3 0 003 3 3 3 0 003-3V6a3 3 0 00-3-3 3 3 0 00-3 3 3 3 0 003 3h12a3 3 0 003-3 3 3 0 00-3-3z"/>
+                    </svg>
+                </span>
+                <span class="text-sm sm:text-base">Mac Media Quick-Start</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
+                <a href="#setup-section" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">1. Download Setup</a>
+                <a href="#tv-streaming" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">2. Stream to TV</a>
+                <a href="#storage-hardware" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">3. Storage</a>
+                <a href="#costs-directory" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">4. Costs & Links</a>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <!-- Progress Pill -->
+                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-obsidian-850 border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <span id="progress-label">0/4 Done</span>
+                    <div class="w-12 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" type="button" aria-label="Toggle Light/Dark Theme" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition-colors">
+                    <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                    </svg>
+                    <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="top" class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-16">
+
+        <!-- HERO & 10-SECOND DECISION HELPER -->
+        <section class="space-y-8">
+            <div class="text-center max-w-3xl mx-auto space-y-4">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-semibold tracking-wide uppercase">
+                    <span>Tailored Exclusively for macOS</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+                    The Mac Quick-Start Guide to Usenet, Torrenting &amp; TV Streaming
+                </h1>
+                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
+                    No server racks or terminal commands required. Start on the Mac you already own, keep your connection 100% private, and watch your downloads on any Smart TV.
+                </p>
+            </div>
+
+            <!-- 10-Second "Which Path Should I Pick?" Decision Helper Card -->
+            <div class="rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800/90 p-6 sm:p-8 shadow-xl shadow-slate-200/40 dark:shadow-none">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">10-Second Decision Helper</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-0.5">Which Path Should You Pick?</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Both work great on a Mac—pick the style that fits you best.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Path A Summary -->
+                    <div class="rounded-2xl p-5 bg-slate-50 dark:bg-obsidian-850/90 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-5">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 text-xs font-bold">PATH A • USENET</span>
+                                <span class="text-xs font-mono text-slate-500 dark:text-slate-400">~$3–$8/mo</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Fast, Private &amp; Effortless</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Downloads directly from commercial servers over encrypted SSL (like a supercharged private cloud). Your IP address is never shared with other users, and there is zero uploading required.
+                            </p>
+                            <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-400 pt-1">
+                                <li class="flex items-center gap-2"><span class="text-emerald-500 font-bold">✓</span> Maxes out your home Wi-Fi / Fiber speed</li>
+                                <li class="flex items-center gap-2"><span class="text-emerald-500 font-bold">✓</span> No VPN needed just to hide your IP</li>
+                                <li class="flex items-center gap-2"><span class="text-amber-500 font-bold">•</span> Costs a small annual fee (~$45–$75/yr)</li>
+                            </ul>
+                        </div>
+                        <button type="button" onclick="selectPath('usenet', true)" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition-all shadow-md shadow-blue-600/20 flex items-center justify-center gap-2">
+                            <span>Start Path A: Usenet on Mac</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+
+                    <!-- Path B Summary -->
+                    <div class="rounded-2xl p-5 bg-slate-50 dark:bg-obsidian-850/90 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-5">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-bold">PATH B • TORRENTING</span>
+                                <span class="text-xs font-mono text-slate-500 dark:text-slate-400">Free + VPN (~$2–$5/mo)</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Free Community Files + VPN</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Downloads pieces from other users (peer-to-peer). Great for niche, older, or indie content, <strong>but</strong> anyone in the swarm can see your IP unless you lock qBittorrent to a VPN.
+                            </p>
+                            <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-400 pt-1">
+                                <li class="flex items-center gap-2"><span class="text-emerald-500 font-bold">✓</span> Massive library of rare &amp; older releases</li>
+                                <li class="flex items-center gap-2"><span class="text-emerald-500 font-bold">✓</span> Only requires a good P2P VPN subscription</li>
+                                <li class="flex items-center gap-2"><span class="text-amber-500 font-bold">•</span> Must bind qBittorrent to your Mac VPN tunnel</li>
+                            </ul>
+                        </div>
+                        <button type="button" onclick="selectPath('torrent', true)" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition-all flex items-center justify-center gap-2">
+                            <span>Start Path B: Torrenting on Mac</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1: INTERACTIVE PATH SELECTOR & STEP-BY-STEP MAC CHECKLIST -->
+        <section id="setup-section" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Step 1 • Download Setup</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Mac Setup Checklist</h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Focus on one path at a time. Check off each step as you go—your progress saves automatically.</p>
+                </div>
+
+                <!-- Interactive Path Selector Tabs -->
+                <div role="tablist" aria-label="Choose Download Method" class="inline-flex p-1.5 rounded-2xl bg-slate-200/80 dark:bg-obsidian-900 border border-slate-300/60 dark:border-slate-800 self-start">
+                    <button id="tab-usenet" role="tab" aria-selected="true" onclick="selectPath('usenet', false)" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-obsidian-800 text-blue-600 dark:text-blue-400 shadow-sm">
+                        Path A: Usenet (Fast &amp; Private)
+                    </button>
+                    <button id="tab-torrent" role="tab" aria-selected="false" onclick="selectPath('torrent', false)" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                        Path B: Torrenting (Free + VPN)
+                    </button>
+                </div>
+            </div>
+
+            <!-- PATH A PANEL: USENET ON MAC -->
+            <div id="panel-usenet" role="tabpanel" class="space-y-4">
+                <!-- Usenet Step 1 -->
+                <div id="card-usenet-1" class="step-card rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 transition-all">
+                    <div class="flex items-start gap-4">
+                        <input type="checkbox" id="chk-usenet-1" onchange="toggleStep('usenet-1')" class="mt-1 w-5 h-5 rounded-md border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                        <div class="flex-1 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-mono font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Step 1 of 4</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Tip: Watch auto-renewal rates</span>
+                            </div>
+                            <h3 class="step-title text-lg font-bold text-slate-900 dark:text-white">Choose a Usenet Provider</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Sign up for a commercial Usenet server with high retention (4,000+ days) and included SSL. <strong>Newshosting</strong>, <strong>UsenetServer</strong>, and <strong>Eweka</strong> are reliable choices. (If you want zero desktop software, <strong>Easynews</strong> lets you search and download straight in Safari.)
+                            </p>
+                            <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+                                <strong>Billing Pro-Tip:</strong> Annual promo deals often drop to <strong>$2–$4/month</strong> for your first year, then auto-renew at standard rates ($10–$15/mo). Put a reminder on your Mac Calendar 11 months from today so you can renew on a promo or switch providers.
+                            </div>
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <a href="https://www.newshosting.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 text-xs font-semibold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+                                    Newshosting ↗
+                                </a>
+                                <a href="https://www.usenetserver.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 text-xs font-semibold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+                                    UsenetServer ↗
+                                </a>
+                                <a href="https://www.eweka.nl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 text-xs font-semibold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+                                    Eweka ↗
+                                </a>
+                                <a href="https://www.easynews.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 text-xs font-semibold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+                                    Easynews (Browser-Only) ↗
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Usenet Step 2 -->
+                <div id="card-usenet-2" class="step-card rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 transition-all">
+                    <div class="flex items-start gap-4">
+                        <input type="checkbox" id="chk-usenet-2" onchange="toggleStep('usenet-2')" class="mt-1 w-5 h-5 rounded-md border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                        <div class="flex-1 space-y-3">
+                            <span class="text-xs font-mono font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Step 2 of 4</span>
+                            <h3 class="step-title text-lg font-bold text-slate-900 dark:text-white">Install SABnzbd for macOS</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Download the official macOS <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-obsidian-850 font-mono text-xs">.dmg</code> installer for <strong>SABnzbd</strong>. Drag it into your Mac's <strong>Applications</strong> folder and open it—it runs quietly in your top menu bar and opens a clean dashboard in Safari or Chrome.
+                            </p>
+                            <div class="pt-1">
+                                <a href="https://sabnzbd.org/downloads" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition-colors">
+                                    Download SABnzbd for macOS (.dmg) ↗
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Usenet Step 3 -->
+                <div id="card-usenet-3" class="step-card rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 transition-all">
+                    <div class="flex items-start gap-4">
+                        <input type="checkbox" id="chk-usenet-3" onchange="toggleStep('usenet-3')" class="mt-1 w-5 h-5 rounded-md border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                        <div class="flex-1 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-mono font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Step 3 of 4</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Mandatory Security Step</span>
+                            </div>
+                            <h3 class="step-title text-lg font-bold text-slate-900 dark:text-white">Enable Mandatory SSL Encryption</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                During SABnzbd's setup wizard (or under <strong>SABnzbd &gt; Config &gt; Servers</strong>), enter the server address, username, and password from your Usenet provider's welcome email:
+                            </p>
+                            <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-blue-500 font-bold">1.</span>
+                                    <span>Check the <strong>SSL</strong> box and set the Port to <strong>563</strong> or <strong>443</strong> (<strong>never</strong> use unencrypted port 119).</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-blue-500 font-bold">2.</span>
+                                    <span>Set <strong>Connections</strong> to roughly <strong>75–80%</strong> of your plan's limit (e.g., enter <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-obsidian-850 font-mono text-xs">35</code> if your plan allows 50) for peak speed without timeouts.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-blue-500 font-bold">3.</span>
+                                    <span>Click <strong>Test Server</strong> and verify you see <em>"Connection Successful"</em>.</span>
+                                </li>
+                            </ul>
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                <button type="button" onclick="copyText('563', 'Port 563 copied!')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                                    <span>Copy SSL Port: 563</span>
+                                </button>
+                                <button type="button" onclick="copyText('443', 'Port 443 copied!')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                                    <span>Copy Alt SSL Port: 443</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Usenet Step 4 -->
+                <div id="card-usenet-4" class="step-card rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 transition-all">
+                    <div class="flex items-start gap-4">
+                        <input type="checkbox" id="chk-usenet-4" onchange="toggleStep('usenet-4')" class="mt-1 w-5 h-5 rounded-md border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                        <div class="flex-1 space-y-3">
+                            <span class="text-xs font-mono font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Step 4 of 4</span>
+                            <h3 class="step-title text-lg font-bold text-slate-900 dark:text-white">Register with an NZB Indexer &amp; Download</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Usenet doesn't have a built-in search bar—you use an <span class="glossary-term font-semibold text-slate-900 dark:text-white" title="An NZB Indexer is a searchable catalog website that generates tiny .nzb pointer files telling SABnzbd where to fetch a file on Usenet.">NZB indexer</span> (like <strong>NZBgeek</strong>, <strong>DrunkenSlug</strong>, or <strong>NZBFinder</strong>) to search for files and download a tiny <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-obsidian-850 font-mono text-xs">.nzb</code> pointer file.
+                            </p>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Double-click the downloaded <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-obsidian-850 font-mono text-xs">.nzb</code> file on your Mac—SABnzbd will automatically fetch the encrypted chunks, repair any missing pieces using <span class="glossary-term font-semibold text-slate-900 dark:text-white" title="PAR2 recovery files are built-in repair blocks included with Usenet uploads that automatically fix corrupted downloads.">PAR2 recovery files</span>, unzip the video/audio, and clean up temporary files.
+                            </p>
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <a href="https://nzbgeek.info" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 text-xs font-semibold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+                                    NZBgeek ↗
+                                </a>
+                                <a href="https://drunkenslug.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 text-xs font-semibold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+                                    DrunkenSlug ↗
+                                </a>
+                                <a href="https://nzbfinder.ws" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 text-xs font-semibold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+                                    NZBFinder ↗
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PATH B PANEL: TORRENTING ON MAC -->
+            <div id="panel-torrent" role="tabpanel" class="hidden space-y-4">
+                <!-- Torrent Step 1 -->
+                <div id="card-torrent-1" class="step-card rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 transition-all">
+                    <div class="flex items-start gap-4">
+                        <input type="checkbox" id="chk-torrent-1" onchange="toggleStep('torrent-1')" class="mt-1 w-5 h-5 rounded-md border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                        <div class="flex-1 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Step 1 of 5</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">Never use free VPNs</span>
+                            </div>
+                            <h3 class="step-title text-lg font-bold text-slate-900 dark:text-white">Subscribe to a P2P No-Logs VPN</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Free VPNs block torrenting and log your activity. Pick an independently audited no-logs VPN that supports peer-to-peer (P2P) traffic and WireGuard on macOS: <strong>Proton VPN</strong>, <strong>Private Internet Access (PIA)</strong>, <strong>Mullvad</strong>, or <strong>AirVPN</strong>.
+                            </p>
+                            <div class="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                                <strong>Note on PIA:</strong> Private Internet Access is great for torrenting on a budget, <strong>but</strong> if you use its port forwarding feature later, make sure you connect to a <strong>non-US server</strong> (such as <em>Canada Toronto</em> or <em>Montreal</em>), because US servers disable port forwarding.
+                            </div>
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <a href="https://protonvpn.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 text-xs font-semibold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+                                    Proton VPN ↗
+                                </a>
+                                <a href="https://www.privateinternetaccess.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 text-xs font-semibold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+                                    Private Internet Access (PIA) ↗
+                                </a>
+                                <a href="https://mullvad.net" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 text-xs font-semibold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+                                    Mullvad VPN ↗
+                                </a>
+                                <a href="https://airvpn.org" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 text-xs font-semibold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+                                    AirVPN ↗
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Torrent Step 2 -->
+                <div id="card-torrent-2" class="step-card rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 transition-all">
+                    <div class="flex items-start gap-4">
+                        <input type="checkbox" id="chk-torrent-2" onchange="toggleStep('torrent-2')" class="mt-1 w-5 h-5 rounded-md border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                        <div class="flex-1 space-y-3">
+                            <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Step 2 of 5</span>
+                            <h3 class="step-title text-lg font-bold text-slate-900 dark:text-white">Install qBittorrent for macOS</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Download the official macOS <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-obsidian-850 font-mono text-xs">.dmg</code> for <strong>qBittorrent</strong>—it is free, open-source, and has zero ads (unlike uTorrent). Drag it to <strong>Applications</strong>. <em>(If macOS says it's from an unidentified developer the first time, right-click qBittorrent and click <strong>Open</strong>.)</em>
+                            </p>
+                            <div class="pt-1">
+                                <a href="https://www.qbittorrent.org/download" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition-colors">
+                                    Download qBittorrent for macOS (.dmg) ↗
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Torrent Step 3: Exact Mac utun Binding Trick -->
+                <div id="card-torrent-3" class="step-card rounded-2xl bg-white dark:bg-obsidian-900 border-2 border-blue-500/40 dark:border-blue-500/30 p-5 sm:p-6 transition-all">
+                    <div class="flex items-start gap-4">
+                        <input type="checkbox" id="chk-torrent-3" onchange="toggleStep('torrent-3')" class="mt-1 w-5 h-5 rounded-md border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                        <div class="flex-1 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-mono font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Step 3 of 5 • Critical Safety Lock</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400">The Mac "utun" Detection Trick</span>
+                            </div>
+                            <h3 class="step-title text-lg font-bold text-slate-900 dark:text-white">Bind qBittorrent to Your Mac's VPN Tunnel</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Don't rely on a VPN's software kill switch alone. On macOS, Apple names all VPN tunnels generically as <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-obsidian-850 font-mono text-xs">utun0</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-obsidian-850 font-mono text-xs">utun1</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-obsidian-850 font-mono text-xs">utun2</code>, etc. Use this 15-second visual check to lock qBittorrent strictly to your VPN:
+                            </p>
+                            <ol class="space-y-2 text-sm text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-obsidian-850/90 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                    <span>Make sure your VPN is <strong>DISCONNECTED</strong> first.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                    <span>Open qBittorrent and press <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-obsidian-950 border border-slate-300 dark:border-slate-700 font-mono text-xs">⌘ ,</kbd> (or click <strong>qBittorrent &gt; Settings &gt; Advanced</strong>). Click the <strong>Network interface</strong> dropdown and note which <code class="font-mono text-xs">utun</code> numbers already exist (e.g., <code class="font-mono text-xs">utun0</code>, <code class="font-mono text-xs">utun1</code>).</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                    <span>Now turn your <strong>VPN ON</strong> and connect to a server.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                    <span>Close and reopen qBittorrent Settings, open <strong>Network interface</strong> again, and select the <strong>brand-new <code class="font-mono text-xs text-blue-600 dark:text-blue-400 font-bold">utun</code> entry</strong> that just appeared (often <code class="font-mono text-xs">utun2</code> or <code class="font-mono text-xs">utun3</code>). Click <strong>Save</strong>.</span>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Torrent Step 4: 2-Step Leak & Kill-Test -->
+                <div id="card-torrent-4" class="step-card rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 transition-all">
+                    <div class="flex items-start gap-4">
+                        <input type="checkbox" id="chk-torrent-4" onchange="toggleStep('torrent-4')" class="mt-1 w-5 h-5 rounded-md border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                        <div class="flex-1 space-y-3">
+                            <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Step 4 of 5</span>
+                            <h3 class="step-title text-lg font-bold text-slate-900 dark:text-white">Run the 2-Step Leak &amp; Kill-Test</h3>
+                            <div class="space-y-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                <p>
+                                    <strong>A. IP Leak Check:</strong> Open <a href="https://ipleak.net" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 underline font-medium">ipleak.net</a> in Safari, click <strong>Activate</strong> under <em>Torrent Address Detection</em>, paste the magnet link into qBittorrent, and confirm the IP shown on the webpage matches your VPN—never your home ISP.
+                                </p>
+                                <p>
+                                    <strong>B. Disconnect Kill-Test:</strong> Start downloading a legal test torrent (such as an Ubuntu Linux ISO), then disconnect your VPN. qBittorrent's download speed must drop to <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-obsidian-850 font-mono text-xs text-emerald-600 dark:text-emerald-400 font-bold">0 B/s</code> within 1 second.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Torrent Step 5: Inspect File Extensions -->
+                <div id="card-torrent-5" class="step-card rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 transition-all">
+                    <div class="flex items-start gap-4">
+                        <input type="checkbox" id="chk-torrent-5" onchange="toggleStep('torrent-5')" class="mt-1 w-5 h-5 rounded-md border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                        <div class="flex-1 space-y-3">
+                            <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Step 5 of 5</span>
+                            <h3 class="step-title text-lg font-bold text-slate-900 dark:text-white">Inspect File Extensions Before Downloading</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Stick to well-moderated indexes (like <strong>1337x</strong> via its official proxy list, or <strong>Nyaa</strong> for anime). In qBittorrent's download popup window, expand the folder tree and verify videos/audio end in <code class="font-mono text-xs text-emerald-600 dark:text-emerald-400">.mkv</code>, <code class="font-mono text-xs text-emerald-600 dark:text-emerald-400">.mp4</code>, <code class="font-mono text-xs text-emerald-600 dark:text-emerald-400">.flac</code>, or <code class="font-mono text-xs text-emerald-600 dark:text-emerald-400">.mp3</code>. Uncheck or delete anything ending in <code class="font-mono text-xs text-rose-500">.exe</code>, <code class="font-mono text-xs text-rose-500">.bat</code>, <code class="font-mono text-xs text-rose-500">.scr</code>, <code class="font-mono text-xs text-rose-500">.lnk</code>, or <code class="font-mono text-xs text-rose-500">.iso</code>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optional Collapsible Box: PIA Port Forwarding on Mac -->
+                <details class="group rounded-2xl bg-slate-100/80 dark:bg-obsidian-900/70 border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <summary class="flex items-center justify-between p-5 cursor-pointer select-none hover:bg-slate-200/50 dark:hover:bg-obsidian-850/60 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold">OPTIONAL SPEED BOOST</span>
+                            <span class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">How to Set Up PIA Port Forwarding on Mac</span>
+                        </div>
+                        <svg class="chevron-icon w-5 h-5 text-slate-500 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </summary>
+                    <div class="px-5 pb-5 pt-2 border-t border-slate-200/80 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-300 space-y-2.5">
+                        <p>Port forwarding lets other peers connect directly to your Mac, speeding up older or low-seed torrents:</p>
+                        <ol class="list-decimal list-inside space-y-1.5">
+                            <li>Open the <strong>Private Internet Access (PIA)</strong> Mac menu bar app &gt; <strong>Settings &gt; Network</strong> and check <strong>Request Port Forwarding</strong>.</li>
+                            <li>Connect to a <strong>non-US server</strong> (such as <em>Canada Toronto</em> or <em>Montreal</em>).</li>
+                            <li>Look right below your VPN IP in the PIA popup window and copy the <strong>5-digit port number</strong> assigned to you.</li>
+                            <li>Open <strong>qBittorrent &gt; Settings &gt; Connection</strong>, paste that 5-digit number into <strong>Port used for incoming connections</strong>, uncheck <em>"Use UPnP / NAT-PMP"</em>, and click <strong>Save</strong>.</li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- SECTION 2: STREAMING FROM YOUR MAC TO ANY SMART TV (PLEX VS INFUSE) -->
+        <section id="tv-streaming" class="scroll-mt-24 space-y-6">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Step 2 • Watch on the Big Screen</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Stream From Your Mac to Any Smart TV</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                    Skip HDMI cables and USB thumb drives. Once files finish downloading onto your Mac, stream them wirelessly over your home Wi-Fi with movie posters, subtitles, and resume playback.
+                </p>
+            </div>
+
+            <!-- Side-by-Side Comparison Card: Plex vs Infuse -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Plex Card -->
+                <div class="rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 p-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold">WORKS ON EVERY TV</span>
+                        <span class="text-xs font-mono text-slate-500">Free (Optional Pass)</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white">Plex Media Server</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <strong>Best for any Smart TV</strong> (LG, Samsung, Sony, Roku, Fire TV, PlayStation, Xbox). You install a free background app on your Mac that organizes your videos into a Netflix-style library and streams them to the Plex app on any TV.
+                    </p>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 pt-1">
+                        <strong>Pros:</strong> Universal TV support, automatic subtitles, works remotely outside your home.
+                    </div>
+                </div>
+
+                <!-- Infuse Card -->
+                <div class="rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 p-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-bold">BEST FOR APPLE TV</span>
+                        <span class="text-xs font-mono text-slate-500">Free / ~$1.99/mo Pro</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white">Infuse (by Firecore)</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <strong>Best if you own an Apple TV</strong> (or iPad/iPhone). Requires <strong>zero server software</strong> on your Mac—Infuse connects directly to a shared Mac folder over built-in SMB File Sharing and plays heavy 4K HDR / Dolby Atmos <code class="font-mono text-xs">.mkv</code> files natively.
+                    </p>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 pt-1">
+                        <strong>Pros:</strong> Zero CPU load on your Mac, plays every file format smoothly without video conversion.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Toggleable Mini-Guides for Plex vs Infuse -->
+            <div class="rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-7 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">TV Streaming Setup Guide</h3>
+                    <div role="tablist" aria-label="Choose TV Streaming App" class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200/80 dark:border-slate-800 self-start">
+                        <button id="tv-tab-plex" role="tab" aria-selected="true" onclick="selectTvApp('plex')" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-obsidian-800 text-amber-600 dark:text-amber-400 shadow-sm">
+                            Option 1: Plex (Any Smart TV)
+                        </button>
+                        <button id="tv-tab-infuse" role="tab" aria-selected="false" onclick="selectTvApp('infuse')" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                            Option 2: Infuse (Apple TV via Mac SMB)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Option 1: Plex Setup on Mac -->
+                <div id="tv-panel-plex" role="tabpanel" class="space-y-4 text-sm text-slate-600 dark:text-slate-300">
+                    <ol class="space-y-3">
+                        <li class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <div>
+                                <strong class="text-slate-900 dark:text-white">Install Plex Media Server on your Mac:</strong> Download the macOS app from <a href="https://www.plex.tv/media-server-downloads/" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 underline font-medium">plex.tv</a>, move it to <strong>Applications</strong>, and sign in with a free Plex account.
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <div>
+                                <strong class="text-slate-900 dark:text-white">Point Plex to your Mac's Downloads/Media folder:</strong> In the Plex web setup wizard, click <strong>Add Library</strong> (Movies or TV Shows) and select the folder on your Mac or external USB-C drive where SABnzbd/qBittorrent saves finished videos.
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <div>
+                                <strong class="text-slate-900 dark:text-white">Open Plex on your Smart TV:</strong> Install the free Plex app on your TV, Roku, or Apple TV, sign into the same account, and hit play.
+                            </div>
+                        </li>
+                    </ol>
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+                        <strong>Mac Sleep Tip:</strong> Your Mac must stay awake while streaming to your TV. Install the free <a href="https://apps.apple.com/us/app/amphetamine/id937984704?mt=12" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 underline font-medium">Amphetamine</a> menu-bar app (or go to <em>System Settings &gt; Displays &gt; Advanced</em> and turn on <em>"Prevent automatic sleeping when the display is off"</em> while plugged into power).
+                    </div>
+                </div>
+
+                <!-- Option 2: Infuse Setup on Apple TV (via Mac SMB) -->
+                <div id="tv-panel-infuse" role="tabpanel" class="hidden space-y-4 text-sm text-slate-600 dark:text-slate-300">
+                    <ol class="space-y-3">
+                        <li class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <div>
+                                <strong class="text-slate-900 dark:text-white">Turn on File Sharing on your Mac:</strong> Open <strong>System Settings &gt; General &gt; Sharing</strong> and toggle <strong>File Sharing</strong> ON.
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <div>
+                                <strong class="text-slate-900 dark:text-white">Add your folder &amp; enable SMB:</strong> Click the <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-obsidian-850 font-mono text-xs">(i)</code> info icon next to File Sharing, click <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-obsidian-850 font-mono text-xs">+</code> under <em>Shared Folders</em> to add your downloads folder, then click <strong>Options</strong> and make sure <strong>Windows File Sharing (SMB)</strong> is checked next to your Mac user account.
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <div>
+                                <strong class="text-slate-900 dark:text-white">Connect from Infuse on Apple TV:</strong> Open <a href="https://firecore.com/infuse" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 underline font-medium">Infuse</a> on your Apple TV &gt; <strong>Settings &gt; Add Files</strong>, select your Mac under <em>Available Shares</em>, and sign in.
+                            </div>
+                        </li>
+                    </ol>
+                    <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-900 dark:text-indigo-200">
+                        <strong>Important Login Tip:</strong> When Infuse asks for your Mac's username and password, enter the <strong>local password you use to unlock your Mac screen</strong>—not your Apple ID / iCloud password.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: MAC STORAGE & HARDWARE GUIDE -->
+        <section id="storage-hardware" class="scroll-mt-24 space-y-5">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Step 3 • Storage &amp; Hardware</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Start With Your Mac + a USB-C Drive</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                    Built-in MacBook SSDs fill up fast once you download high-bitrate 4K movies or lossless music. Start simple before buying dedicated server hardware.
+                </p>
+            </div>
+
+            <!-- Primary Recommendation Card -->
+            <div class="rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-7 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-bold">TIER 1 • RECOMMENDED STARTER ($0–$130)</span>
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white pt-1">Your Current Mac + 4TB Portable USB-C Drive</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="https://www.amazon.com/s?k=Toshiba+Canvio+Flex+4TB+Portable+Hard+Drive" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                            Toshiba Canvio Flex 4TB (USB-C) ↗
+                        </a>
+                        <a href="https://www.amazon.com/s?k=Toshiba+Canvio+Advance+Plus+4TB+External+Hard+Drive" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-850 dark:hover:bg-obsidian-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                            Toshiba Canvio Advance Plus 4TB ↗
+                        </a>
+                    </div>
+                </div>
+
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Plugging in a 4TB USB-C external hard drive keeps multi-gigabyte media downloads completely separate from your Mac's internal SSD.
+                </p>
+
+                <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-xs sm:text-sm text-rose-900 dark:text-rose-200 leading-relaxed">
+                    <strong>Critical macOS Drive Formatting Rule:</strong> Format your external drive in Mac's <strong>Disk Utility</strong> as <strong>APFS</strong> (if used only on Macs) or <strong>exFAT</strong> (if you ever plug it into Windows too). <strong>Never use Windows NTFS</strong>—macOS can read NTFS drives, but it <em>cannot save or write new downloads</em> to them without paid third-party drivers.
+                </div>
+            </div>
+
+            <!-- Collapsible Hardware Upgrade Drawer -->
+            <details class="group rounded-2xl bg-slate-100/80 dark:bg-obsidian-900/70 border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <summary class="flex items-center justify-between p-5 cursor-pointer select-none hover:bg-slate-200/50 dark:hover:bg-obsidian-850/60 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-obsidian-800 text-slate-700 dark:text-slate-300 text-xs font-bold">MONTH 2+ UPGRADES</span>
+                        <span class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">Ready to Upgrade? 24/7 Mini PC &amp; NAS Options</span>
+                    </div>
+                    <svg class="chevron-icon w-5 h-5 text-slate-500 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </summary>
+                <div class="px-5 pb-6 pt-3 border-t border-slate-200/80 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <!-- Tier 2: Mini PC -->
+                    <div class="rounded-2xl bg-white dark:bg-obsidian-950/80 border border-slate-200/80 dark:border-slate-800 p-5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-blue-600 dark:text-blue-400">TIER 2 • ALWAYS-ON DOWNLOAD BOX</span>
+                            <span class="text-xs font-mono text-slate-500">~$300–$450</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 dark:text-white">Intel N100 Mini PC + USB Drive</h4>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Once you want 24/7 torrent seeding or Plex streaming without leaving your MacBook awake, an energy-efficient Intel N100 mini PC (such as the <a href="https://www.amazon.com/s?k=GMKtec+NucBox+G3+Intel+N100" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 underline">GMKtec NucBox G3</a>) idles at 8–15W (~$15/yr in electricity) and transcodes 4K streams smoothly.
+                        </p>
+                    </div>
+
+                    <!-- Tier 3: 2-Bay NAS -->
+                    <div class="rounded-2xl bg-white dark:bg-obsidian-950/80 border border-slate-200/80 dark:border-slate-800 p-5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">TIER 3 • WHOLE-HOME STORAGE HUB</span>
+                            <span class="text-xs font-mono text-slate-500">~$450–$750+</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 dark:text-white">2-Bay NAS Enclosure + Bare Drives</h4>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                            A 2-bay NAS (<a href="https://www.amazon.com/s?k=UGREEN+NASync+DXP2800" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 underline">UGREEN NASync DXP2800</a> or <a href="https://www.amazon.com/s?k=QNAP+TS-233" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 underline">QNAP TS-233</a>) plugs into your router and mirrors two drives (RAID) so one failing disk never wipes your library. <strong>Note:</strong> NAS units ship <em>diskless</em>—buy two bare 3.5" NAS drives (WD Red Plus or Seagate IronWolf) separately.
+                        </p>
+                    </div>
+                </div>
+            </details>
+        </section>
+
+        <!-- SECTION 4: COLLAPSIBLE PRICE BREAKDOWN & OFFICIAL MAC DIRECTORY -->
+        <section id="costs-directory" class="scroll-mt-24 space-y-5">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Step 4 • Reference</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Price Breakdown &amp; Official Mac Links</h2>
+            </div>
+
+            <!-- Collapsible Price Breakdown -->
+            <details class="group rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+                <summary class="flex items-center justify-between p-5 sm:p-6 cursor-pointer select-none hover:bg-slate-50 dark:hover:bg-obsidian-850/60 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-bold">PRICING</span>
+                        <span class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Monthly vs. Annual Deal Price Breakdown</span>
+                    </div>
+                    <svg class="chevron-icon w-5 h-5 text-slate-500 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </summary>
+                <div class="px-5 sm:px-6 pb-6 pt-2 border-t border-slate-100 dark:border-slate-800 overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[560px]">
+                        <thead>
+                            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                                <th class="py-3 pr-4 font-semibold">Service / App</th>
+                                <th class="py-3 px-4 font-semibold">Monthly Rate</th>
+                                <th class="py-3 px-4 font-semibold">Annual / Promo Deal</th>
+                                <th class="py-3 pl-4 font-semibold">Mac Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80 text-slate-700 dark:text-slate-300">
+                            <tr>
+                                <td class="py-3 pr-4 font-semibold text-slate-900 dark:text-white">Usenet Provider <span class="font-normal text-slate-500">(Newshosting, Eweka)</span></td>
+                                <td class="py-3 px-4 font-mono">$10–$15/mo</td>
+                                <td class="py-3 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-semibold">$1.70–$6/mo</td>
+                                <td class="py-3 pl-4 text-xs">Watch auto-renewal jump after Year 1.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 pr-4 font-semibold text-slate-900 dark:text-white">NZB Indexer <span class="font-normal text-slate-500">(NZBgeek, DrunkenSlug)</span></td>
+                                <td class="py-3 px-4 font-mono">Free (limited)</td>
+                                <td class="py-3 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-semibold">$1–$2.50/mo</td>
+                                <td class="py-3 pl-4 text-xs">VIP unlocks unlimited daily grabs.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 pr-4 font-semibold text-slate-900 dark:text-white">Private Internet Access (PIA)</td>
+                                <td class="py-3 px-4 font-mono">~$11.95/mo</td>
+                                <td class="py-3 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-semibold">~$2.00–$2.20/mo</td>
+                                <td class="py-3 pl-4 text-xs">Port forwarding on non-US servers.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 pr-4 font-semibold text-slate-900 dark:text-white">Proton VPN (Plus)</td>
+                                <td class="py-3 px-4 font-mono">~$9.99/mo</td>
+                                <td class="py-3 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-semibold">~$3.50–$4.50/mo</td>
+                                <td class="py-3 pl-4 text-xs">Swiss privacy + P2P port forwarding.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 pr-4 font-semibold text-slate-900 dark:text-white">Mullvad VPN</td>
+                                <td class="py-3 px-4 font-mono">€5.00 (~$5.50)</td>
+                                <td class="py-3 px-4 font-mono">€5.00 (~$5.50)</td>
+                                <td class="py-3 pl-4 text-xs">Flat monthly rate; no port forwarding.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 pr-4 font-semibold text-slate-900 dark:text-white">SABnzbd &amp; qBittorrent (macOS)</td>
+                                <td class="py-3 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-bold">$0</td>
+                                <td class="py-3 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-bold">$0</td>
+                                <td class="py-3 pl-4 text-xs">100% free, open-source, ad-free.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 pr-4 font-semibold text-slate-900 dark:text-white">Plex / Infuse (Smart TV)</td>
+                                <td class="py-3 px-4 font-mono">Free / ~$1.99</td>
+                                <td class="py-3 px-4 font-mono">Free / ~$12.99/yr</td>
+                                <td class="py-3 pl-4 text-xs">Plex is free on local Wi-Fi; Infuse Pro adds Dolby Atmos.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+
+            <!-- Clickable Official Mac Directory -->
+            <div class="rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-7 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Official Websites &amp; Safe Download Directory</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Bookmark these official domains so you never accidentally download adware clones.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                    <!-- Column 1: Mac Apps & TV -->
+                    <div class="space-y-2">
+                        <div class="font-bold uppercase tracking-wider text-slate-400 pb-1">Mac &amp; TV Apps</div>
+                        <a href="https://sabnzbd.org" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-500/10 dark:bg-obsidian-850 dark:hover:bg-blue-500/15 border border-slate-200/70 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                            <span>SABnzbd (Mac Usenet Client)</span><span class="text-blue-500">↗</span>
+                        </a>
+                        <a href="https://www.qbittorrent.org" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-500/10 dark:bg-obsidian-850 dark:hover:bg-blue-500/15 border border-slate-200/70 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                            <span>qBittorrent (Mac Torrent Client)</span><span class="text-blue-500">↗</span>
+                        </a>
+                        <a href="https://www.plex.tv" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-500/10 dark:bg-obsidian-850 dark:hover:bg-blue-500/15 border border-slate-200/70 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                            <span>Plex Media Server</span><span class="text-blue-500">↗</span>
+                        </a>
+                        <a href="https://firecore.com/infuse" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-500/10 dark:bg-obsidian-850 dark:hover:bg-blue-500/15 border border-slate-200/70 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                            <span>Infuse (Apple TV App)</span><span class="text-blue-500">↗</span>
+                        </a>
+                    </div>
+
+                    <!-- Column 2: Usenet Providers & Indexers -->
+                    <div class="space-y-2">
+                        <div class="font-bold uppercase tracking-wider text-slate-400 pb-1">Usenet Hosts &amp; Indexers</div>
+                        <a href="https://www.newshosting.com" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-500/10 dark:bg-obsidian-850 dark:hover:bg-blue-500/15 border border-slate-200/70 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                            <span>Newshosting</span><span class="text-blue-500">↗</span>
+                        </a>
+                        <a href="https://www.usenetserver.com" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-500/10 dark:bg-obsidian-850 dark:hover:bg-blue-500/15 border border-slate-200/70 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                            <span>UsenetServer</span><span class="text-blue-500">↗</span>
+                        </a>
+                        <a href="https://www.eweka.nl" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-500/10 dark:bg-obsidian-850 dark:hover:bg-blue-500/15 border border-slate-200/70 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                            <span>Eweka / Easynews</span><span class="text-blue-500">↗</span>
+                        </a>
+                        <a href="https://nzbgeek.info" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-500/10 dark:bg-obsidian-850 dark:hover:bg-blue-500/15 border border-slate-200/70 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                            <span>NZBgeek / DrunkenSlug / NZBFinder</span><span class="text-blue-500">↗</span>
+                        </a>
+                    </div>
+
+                    <!-- Column 3: VPNs & Leak Checks -->
+                    <div class="space-y-2">
+                        <div class="font-bold uppercase tracking-wider text-slate-400 pb-1">P2P VPNs &amp; Safety Tools</div>
+                        <a href="https://www.privateinternetaccess.com" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-500/10 dark:bg-obsidian-850 dark:hover:bg-blue-500/15 border border-slate-200/70 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                            <span>Private Internet Access (PIA)</span><span class="text-blue-500">↗</span>
+                        </a>
+                        <a href="https://protonvpn.com" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-500/10 dark:bg-obsidian-850 dark:hover:bg-blue-500/15 border border-slate-200/70 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                            <span>Proton VPN</span><span class="text-blue-500">↗</span>
+                        </a>
+                        <a href="https://mullvad.net" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-500/10 dark:bg-obsidian-850 dark:hover:bg-blue-500/15 border border-slate-200/70 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                            <span>Mullvad VPN / AirVPN</span><span class="text-blue-500">↗</span>
+                        </a>
+                        <a href="https://ipleak.net" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-500/10 dark:bg-obsidian-850 dark:hover:bg-blue-500/15 border border-slate-200/70 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-200 transition-colors">
+                            <span>IPLeak.net (Torrent IP Checker)</span><span class="text-blue-500">↗</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-200/80 dark:border-slate-800/80 py-8 mt-12">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <p>Mac Quick-Start Guide • Built for clarity, privacy, and zero clutter.</p>
+            <button type="button" onclick="resetProgress()" class="hover:text-rose-500 transition-colors underline">
+                Reset Checklist Progress
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        // State Management
+        let activePath = 'usenet';
+        const pathSteps = {
+            usenet: ['usenet-1', 'usenet-2', 'usenet-3', 'usenet-4'],
+            torrent: ['torrent-1', 'torrent-2', 'torrent-3', 'torrent-4', 'torrent-5']
+        };
+
+        // Initialize on Page Load
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadSavedState();
+        });
+
+        // Theme Toggle with localStorage Persistence
+        function initTheme() {
+            const savedTheme = localStorage.getItem('mac_guide_theme');
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+
+            document.getElementById('theme-toggle').addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem('mac_guide_theme', isDark ? 'dark' : 'light');
+            });
+        }
+
+        // Switch Between Path A (Usenet) and Path B (Torrenting)
+        function selectPath(path, shouldScroll) {
+            activePath = path;
+            localStorage.setItem('mac_guide_active_path', path);
+
+            const tabUsenet = document.getElementById('tab-usenet');
+            const tabTorrent = document.getElementById('tab-torrent');
+            const panelUsenet = document.getElementById('panel-usenet');
+            const panelTorrent = document.getElementById('panel-torrent');
+
+            if (path === 'usenet') {
+                tabUsenet.setAttribute('aria-selected', 'true');
+                tabUsenet.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-obsidian-800 text-blue-600 dark:text-blue-400 shadow-sm';
+                tabTorrent.setAttribute('aria-selected', 'false');
+                tabTorrent.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                panelUsenet.classList.remove('hidden');
+                panelTorrent.classList.add('hidden');
+            } else {
+                tabTorrent.setAttribute('aria-selected', 'true');
+                tabTorrent.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-obsidian-800 text-emerald-600 dark:text-emerald-400 shadow-sm';
+                tabUsenet.setAttribute('aria-selected', 'false');
+                tabUsenet.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                panelTorrent.classList.remove('hidden');
+                panelUsenet.classList.add('hidden');
+            }
+
+            updateProgress();
+
+            if (shouldScroll) {
+                document.getElementById('setup-section').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Switch Between Plex and Infuse TV Guides
+        function selectTvApp(app) {
+            const tabPlex = document.getElementById('tv-tab-plex');
+            const tabInfuse = document.getElementById('tv-tab-infuse');
+            const panelPlex = document.getElementById('tv-panel-plex');
+            const panelInfuse = document.getElementById('tv-panel-infuse');
+
+            if (app === 'plex') {
+                tabPlex.setAttribute('aria-selected', 'true');
+                tabPlex.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-obsidian-800 text-amber-600 dark:text-amber-400 shadow-sm';
+                tabInfuse.setAttribute('aria-selected', 'false');
+                tabInfuse.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                panelPlex.classList.remove('hidden');
+                panelInfuse.classList.add('hidden');
+            } else {
+                tabInfuse.setAttribute('aria-selected', 'true');
+                tabInfuse.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-obsidian-800 text-indigo-600 dark:text-indigo-400 shadow-sm';
+                tabPlex.setAttribute('aria-selected', 'false');
+                tabPlex.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                panelInfuse.classList.remove('hidden');
+                panelPlex.classList.add('hidden');
+            }
+        }
+
+        // Checklist Step Toggle & localStorage Persistence
+        function toggleStep(stepId) {
+            const checkbox = document.getElementById('chk-' + stepId);
+            const card = document.getElementById('card-' + stepId);
+            const saved = JSON.parse(localStorage.getItem('mac_guide_steps') || '{}');
+
+            if (checkbox.checked) {
+                saved[stepId] = true;
+                card.classList.add('completed');
+            } else {
+                delete saved[stepId];
+                card.classList.remove('completed');
+            }
+
+            localStorage.setItem('mac_guide_steps', JSON.stringify(saved));
+            updateProgress();
+        }
+
+        function loadSavedState() {
+            const savedPath = localStorage.getItem('mac_guide_active_path') || 'usenet';
+            selectPath(savedPath, false);
+
+            const savedSteps = JSON.parse(localStorage.getItem('mac_guide_steps') || '{}');
+            Object.keys(savedSteps).forEach(stepId => {
+                const checkbox = document.getElementById('chk-' + stepId);
+                const card = document.getElementById('card-' + stepId);
+                if (checkbox && card) {
+                    checkbox.checked = true;
+                    card.classList.add('completed');
+                }
+            });
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const steps = pathSteps[activePath];
+            const savedSteps = JSON.parse(localStorage.getItem('mac_guide_steps') || '{}');
+            const completedCount = steps.filter(id => savedSteps[id]).length;
+            const total = steps.length;
+            const pct = Math.round((completedCount / total) * 100);
+
+            document.getElementById('progress-label').textContent = `${completedCount}/${total} Done`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        function resetProgress() {
+            localStorage.removeItem('mac_guide_steps');
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.querySelectorAll('.step-card').forEach(card => card.classList.remove('completed'));
+            updateProgress();
+            showToast('Checklist progress cleared');
+        }
+
+        // Clipboard Copy with Fallback (no alert())
+        function copyText(text, message) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(message || 'Copied to clipboard');
+            } catch (err) {
+                showToast('Unable to copy');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
